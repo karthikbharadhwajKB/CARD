@@ -12,6 +12,8 @@ Official code and models for the IEEE SLT 2026 paper
 by Ganesh Pavan Kartikeya Bharadwaj Kolluri, Yuchen Zhang, Michael Kampouridis and Ravi Shekhar
 (University of Essex).
 
+Project page: [method details, full tables and analysis](https://karthikbharadhwajkb.github.io/CARD/)
+
 Demo: [listen and compare captions](https://huggingface.co/spaces/KarthikKB1998/CARD-Audio-Captioning) | Run live: [Colab notebook](https://colab.research.google.com/github/KarthikKolluriKB/CARD/blob/main/notebooks/CARD_demo.ipynb)
 
 Models: [Hugging Face collection](https://huggingface.co/collections/KarthikKB1998/card-encoder-free-audio-captioning-ieee-slt-2026-6aab0d5d46f574fd376ff1d7)
