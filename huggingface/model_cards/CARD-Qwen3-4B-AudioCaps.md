@@ -55,7 +55,7 @@ model-index:
 
 Encoder-free audio captioning model from the paper
 **"CARD: Cross-component Audio Representation Distillation for Encoder-Free Audio Captioning"**
-(IEEE SLT 2026). Code: https://github.com/KarthikKolluriKB/CARD
+(IEEE SLT 2026). Code: https://github.com/KarthikKolluriKB/CARD | Project page: https://karthikbharadhwajkb.github.io/CARD/
 
 CARD removes the audio encoder at inference. A 13.2 M-parameter convolutional projector turns a
 log-Mel spectrogram into about 250 audio tokens, which a Qwen3-4B language model (with LoRA

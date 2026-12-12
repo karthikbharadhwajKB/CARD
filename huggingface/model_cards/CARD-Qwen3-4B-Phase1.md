@@ -27,7 +27,7 @@ datasets:
 
 The **Phase 1 checkpoint** of CARD\* from the paper
 **"CARD: Cross-component Audio Representation Distillation for Encoder-Free Audio Captioning"**
-(IEEE SLT 2026). Code: https://github.com/KarthikKolluriKB/CARD
+(IEEE SLT 2026). Code: https://github.com/KarthikKolluriKB/CARD | Project page: https://karthikbharadhwajkb.github.io/CARD/
 
 Phase 1 is where the encoder-free student learns to hear: a frozen Qwen3-4B with a rank-16 LoRA
 and a 13.2 M-parameter audio projector are trained on about 276 K audio-caption pairs under the
