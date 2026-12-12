@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CARD: Cross-component Audio Representation Distillation for Encoder-Free Audio Captioning</title>
+<meta name="description" content="Encoder-free audio captioning: early CLAP stages supervise the audio projector, later stages supervise the language model. IEEE SLT 2026.">
+<meta property="og:title" content="CARD: Cross-component Audio Representation Distillation for Encoder-Free Audio Captioning">
+<meta property="og:description" content="Encoder-free audio captioning: early CLAP stages supervise the audio projector, later stages supervise the language model. IEEE SLT 2026.">
+<meta property="og:image" content="assets/card-social-preview.png">
+<link rel="icon" href="assets/card-favicon.svg">
+<style>
+body { font: 16px/1.6 Helvetica, Arial, sans-serif; color: #111; max-width: 780px; margin: 40px auto 80px; padding: 0 20px; }
+a { color: #4543c4; }
+a:hover { color: #d07a22; }
+.logo { height: 44px; display: block; margin-bottom: 18px; }
+h1 { font-size: 26px; line-height: 1.3; margin: 0 0 14px; color: #1d2127; }
+h2 { font-size: 20px; margin: 40px 0 10px; padding-bottom: 4px; color: #4543c4; border-bottom: 2px solid #d07a22; }
+h3 { font-size: 16px; margin: 26px 0 6px; }
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+.authors { margin: 0 0 6px; }
+.affil { margin: 0 0 6px; color: #444; font-size: 14.5px; }
+.links { margin: 14px 0 0; }
+.contents { font-size: 14.5px; color: #444; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 14.5px; }
+table.narrow { width: auto; min-width: 55%; }
+th, td { padding: 4px 10px 4px 0; text-align: left; vertical-align: top; }
+th { border-top: 1.5px solid #111; border-bottom: 1px solid #111; font-weight: bold; }
+tr:last-child td { border-bottom: 1.5px solid #111; }
+td.n, th.n { text-align: right; padding: 4px 18px 4px 10px; white-space: nowrap; }
+td.n:last-child, th.n:last-child { padding-right: 0; }
+.scroll { overflow-x: auto; }
+figure { margin: 22px 0; }
+figure img, figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption { font-size: 14px; color: #444; margin-top: 8px; }
+.bt { font: bold 12px Helvetica, Arial, sans-serif; }
+.bs { font: 11px Helvetica, Arial, sans-serif; }
+.two { display: flex; gap: 20px; flex-wrap: wrap; }
+.two > div { flex: 1 1 300px; }
+.eq { margin: 10px 0 12px 30px; }
+tr.ours td { background: #eeeefb; }
+.amber { color: #d07a22; font-weight: bold; }
+.indigo { color: #4543c4; font-weight: bold; }
+pre { font: 13px/1.5 Consolas, Menlo, monospace; background: #f6f6f6; padding: 12px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<img class="logo" src="assets/card-lockup.svg" alt="CARD">
+<h1>CARD: Cross-component Audio Representation Distillation for Encoder-Free Audio Captioning</h1>
+<p class="authors">Ganesh Pavan Kartikeya Bharadwaj Kolluri<sup>1</sup>, Yuchen Zhang<sup>1,2</sup>, Michael Kampouridis<sup>1</sup>, Ravi Shekhar<sup>1,2</sup></p>
+<p class="affil"><sup>1</sup>School of Computer Science and Electronic Engineering, University of Essex<br>
+<sup>2</sup>Institute for Analytics and Data Science, University of Essex</p>
+<p class="affil">IEEE Spoken Language Technology Workshop (SLT) 2026</p>
+<p class="links">
+<a href="https://github.com/KarthikKolluriKB/CARD">Code</a> |
+<a href="https://huggingface.co/collections/KarthikKB1998/card-encoder-free-audio-captioning-ieee-slt-2026-6aab0d5d46f574fd376ff1d7">Models</a> |
+<a href="https://huggingface.co/spaces/KarthikKB1998/CARD-Audio-Captioning">Demo</a> |
+<a href="https://colab.research.google.com/github/KarthikKolluriKB/CARD/blob/main/notebooks/CARD_demo.ipynb">Colab notebook</a> |
+<a href="#cite">BibTeX</a>
+</p>
+
+<h2>Abstract</h2>
+<p>Modern automated audio captioning systems pair a frozen audio encoder with a large language model (LLM) via a trainable projector,
+incurring the encoder's inference cost and bottlenecking the model through its fixed acoustic features. We present CARD, an encoder-free
+audio captioning model that removes the encoder at inference: a 13.2M projector feeds a frozen LLM with merged LoRA adapters, while the
+teacher used to train it is discarded. CARD distills a pre-trained audio teacher (CLAP-HTSAT) into the model, but rather than injecting it
+into the LLM alone, it routes the teacher's representations across components: perceptual stages to the projector and semantic stages to
+the LLM. This placement improves CIDEr-D by +11.9 over an LLM-only distilled model on AudioCaps and by +5.0 on Clotho, reaching 55.4
+against a 66.4 encoder-kept upper bound with no encoder at inference, showing that where a teacher's knowledge is placed matters as much
+as its presence.</p>
+
+<figure><img src="assets/card_architecture.png" alt="CARD training and inference pipelines">
+<figcaption>Figure 1. Overview of CARD. Training (left): a frozen CLAP teacher supervises the audio projector with its early stages and the
+LLM's LoRA adapters with its later stages. Inference (right): the teacher and the distillation heads are dropped and the LoRA is merged,
+leaving only the projector and the LLM.</figcaption></figure>
+
+<p>The paper has six pages, so several details had to be shortened or left out. This page goes through the method step by step and
+collects the full tables. All numbers are the ones reported in the paper.</p>
+
+<p class="contents">Contents:
+<a href="#background">Background</a>,
+<a href="#model">Model</a>,
+<a href="#distill">Distillation</a>,
+<a href="#training">Training</a>,
+<a href="#results">Results</a>,
+<a href="#ablation">Routing ablation</a>,
+<a href="#analysis">Analysis</a>,
+<a href="#phases">Training phases and Clotho-AQA</a>,
+<a href="#more">More tables</a>,
+<a href="#notes">Notes</a>,
+<a href="#limits">Limitations</a></p>
+
+<h2 id="background">Background</h2>
+<p>Most recent captioning systems place a pre-trained audio encoder in front of the LLM. The encoder runs on every clip, and the LLM
+only sees the features the encoder provides. An encoder-free model removes it: a small projector maps the spectrogram directly into the
+LLM's input space. The difficulty is that the projector and the LLM must then learn audio understanding and caption generation at the
+same time. Trained with the caption loss alone, our encoder-free model reaches 43.2 CIDEr-D on AudioCaps, while the encoder-based
+system reaches 66.4.</p>
+<p>A teacher can help during training and be removed afterwards. Earlier encoder-free models do this (VoRA for images, AuRA for speech),
+but the teacher supervises only the LLM. The projector, which produces every audio token the LLM receives, is trained by the task loss
+alone. CARD asks where the teacher's knowledge should go, and distributes it over both components.</p>
+
+<h2 id="model">Model</h2>
+<p>The student consists of a log-Mel front end, an audio projector and Qwen3-4B with LoRA adapters. The table follows one 10-second clip
+through the model.</p>
+<table>
+<tr><th>Step</th><th>Operation</th><th>Output size</th></tr>
+<tr><td>Input</td><td>waveform, resampled to 48 kHz, cropped or padded to 10 s</td><td></td></tr>
+<tr><td>Front end</td><td>64-band log-Mel spectrogram (no parameters; the teacher receives the same input)</td><td>1001 &times; 64</td></tr>
+<tr><td>Projector</td><td>Conv1d, kernel 3, stride 2, GELU</td><td>501 &times; 512</td></tr>
+<tr><td></td><td>Conv1d, kernel 3, stride 2, GELU</td><td>251 &times; 2560</td></tr>
+<tr><td></td><td>LayerNorm, Linear, learned position embeddings</td><td>251 &times; 2560</td></tr>
+<tr><td>LLM input</td><td>251 audio tokens followed by the embedded text prompt</td><td>(251 + N) &times; 2560</td></tr>
+<tr><td>LLM</td><td>Qwen3-4B, 36 blocks, LoRA on every block</td><td></td></tr>
+<tr><td>Output</td><td>caption, beam search with beam size 4</td><td></td></tr>
+</table>
+<p>The projector has 13.2M parameters and is the only audio-specific learned component left at inference. Audio is never converted to
+discrete tokens: the projector outputs vectors of the LLM's hidden size (2560), and these are concatenated in front of the text embeddings.
+The caption loss is computed on the caption tokens only.</p>
+<p>The LLM weights are frozen. LoRA (rank 16, &alpha; = 16, no dropout) is applied to all seven linear projections of each of the 36 blocks.
+After training the adapters are merged into the weights, so they add nothing at inference.</p>
+<p>The teacher is the audio branch of CLAP (HTSAT), kept frozen. It has four stages with output widths 192, 384, 768 and 768.
+We write t<sub>0</sub> to t<sub>3</sub> for the four stage outputs.</p>
+
+<h2 id="distill">Distillation</h2>
+<p>CARD* assigns the two early stages to the projector and the two later stages to the LLM (Figure 1, left):</p>
+<table>
+<tr><th>Teacher stage</th><th class="n">Width</th><th>Student target</th><th>Head</th><th>Compared</th></tr>
+<tr><td class="amber">t<sub>0</sub></td><td class="n">192</td><td>projector output</td><td>MLP, 2560 &rarr; 768 &rarr; 192</td><td>per clip (mean over time)</td></tr>
+<tr><td class="amber">t<sub>1</sub></td><td class="n">384</td><td>projector output</td><td>MLP, 2560 &rarr; 768 &rarr; 384</td><td>per clip (mean over time)</td></tr>
+<tr><td class="indigo">t<sub>2</sub></td><td class="n">768</td><td>LLM blocks 0 to 8, averaged</td><td>RMSNorm + Linear, 2560 &rarr; 768</td><td>per token</td></tr>
+<tr><td class="indigo">t<sub>3</sub></td><td class="n">768</td><td>LLM blocks 9 to 11, averaged</td><td>RMSNorm + Linear, 2560 &rarr; 768</td><td>per token</td></tr>
+</table>
+<p>Some details that the paper only mentions briefly:</p>
+<ul>
+<li>For the LLM, hidden states are taken at the audio positions only. The teacher sequence is interpolated in time to 251 steps, so
+student and teacher can be compared token by token.</li>
+<li>The outputs of the early teacher stages are large time-frequency maps that do not line up with the 251 audio tokens.
+For the projector we therefore compare mean-pooled vectors, one per clip.</li>
+<li>Hidden states of different LLM blocks differ in scale. The RMSNorm in the LLM heads normalizes each token before the linear layer.</li>
+<li>The supervised LLM blocks are split 9 and 3, in the same proportion as the depths of the two later HTSAT stages (6 and 2 layers).</li>
+<li>Blocks 12 to 35 receive no distillation signal.</li>
+<li>The teacher is run on every training batch; its features are not precomputed.</li>
+</ul>
+<p>Every distillation term is a cosine distance, &#8467;(s, t) = 1 &minus; cos(s, t). L<sub>proj</sub> is the mean of the terms for
+t<sub>0</sub> and t<sub>1</sub>, and L<sub>llm</sub> the mean of the terms for t<sub>2</sub> and t<sub>3</sub>. With the caption loss
+L<sub>cap</sub>, the objectives are</p>
+<p class="eq">Phase 1: &nbsp; L = L<sub>cap</sub> + L<sub>proj</sub> + L<sub>llm</sub><br>
+Phase 2: &nbsp; L = L<sub>cap</sub></p>
+<p>The three terms are added with weight 1. We did not tune these weights.</p>
+
+<h2 id="training">Training</h2>
+<p>Training has two phases. Phase 1 is distillation pretraining on a mix of captioning datasets. Phase 2 fine-tunes on one benchmark
+without the teacher.</p>
+<figure><svg viewBox="0 0 700 335" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker><marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d07a22"/></marker><marker id="m-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4543c4"/></marker><marker id="m-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#888"/></marker></defs><rect x="10" y="10" width="210" height="315" rx="6" fill="none" stroke="#8a9099" stroke-dasharray="5 4"/><text x="115" y="32" text-anchor="middle" class="bt" fill="#111">Phase 1: pretraining</text><text x="115" y="50" text-anchor="middle" class="bs" fill="#111">L = L_cap + L_proj + L_llm</text><rect x="245" y="10" width="210" height="315" rx="6" fill="none" stroke="#8a9099" stroke-dasharray="5 4"/><text x="350" y="32" text-anchor="middle" class="bt" fill="#111">Phase 2: fine-tuning</text><text x="350" y="50" text-anchor="middle" class="bs" fill="#111">L = L_cap</text><rect x="480" y="10" width="210" height="315" rx="6" fill="none" stroke="#8a9099" stroke-dasharray="5 4"/><text x="585" y="32" text-anchor="middle" class="bt" fill="#111">Inference</text><text x="585" y="50" text-anchor="middle" class="bs" fill="#111">no teacher, no heads, no adapters</text><rect x="25" y="80" width="180" height="38" rx="5" fill="#f3f3f3" stroke="#888" stroke-width="1.2"/><text x="115.0" y="103.5" text-anchor="middle" class="bt" fill="#111">CLAP teacher (frozen)</text><rect x="25" y="128" width="180" height="38" rx="5" fill="#f3f3f3" stroke="#888" stroke-width="1.2"/><text x="115.0" y="151.5" text-anchor="middle" class="bt" fill="#111">Distillation heads</text><rect x="25" y="176" width="180" height="38" rx="5" fill="#e4e4f7" stroke="#4543c4" stroke-width="1.2"/><text x="115.0" y="199.5" text-anchor="middle" class="bt" fill="#111">LoRA 1 (trained)</text><rect x="25" y="224" width="180" height="38" rx="5" fill="#fbead6" stroke="#d07a22" stroke-width="1.2"/><text x="115.0" y="247.5" text-anchor="middle" class="bt" fill="#111">Audio projector (trained)</text><rect x="25" y="272" width="180" height="38" rx="5" fill="#ffffff" stroke="#333" stroke-width="1.2"/><text x="115.0" y="295.5" text-anchor="middle" class="bt" fill="#111">Qwen3-4B (frozen)</text><rect x="260" y="176" width="180" height="38" rx="5" fill="#e4e4f7" stroke="#4543c4" stroke-width="1.2"/><text x="350.0" y="199.5" text-anchor="middle" class="bt" fill="#111">LoRA 2 (fresh, trained)</text><rect x="260" y="224" width="180" height="38" rx="5" fill="#fbead6" stroke="#d07a22" stroke-width="1.2"/><text x="350.0" y="247.5" text-anchor="middle" class="bt" fill="#111">Audio projector (continues)</text><rect x="260" y="272" width="180" height="38" rx="5" fill="#ffffff" stroke="#333" stroke-width="1.2"/><text x="350.0" y="295.5" text-anchor="middle" class="bt" fill="#111">Qwen3-4B + LoRA 1 merged</text><rect x="495" y="224" width="180" height="38" rx="5" fill="#fbead6" stroke="#d07a22" stroke-width="1.2"/><text x="585.0" y="247.5" text-anchor="middle" class="bt" fill="#111">Audio projector, 13.2M</text><rect x="495" y="272" width="180" height="38" rx="5" fill="#ffffff" stroke="#333" stroke-width="1.2"/><text x="585.0" y="295.5" text-anchor="middle" class="bt" fill="#111">Qwen3-4B, LoRA merged</text><line x1="207" y1="243" x2="257" y2="243" stroke="#333" stroke-width="1.5" marker-end="url(#m-k)"/><line x1="442" y1="243" x2="492" y2="243" stroke="#333" stroke-width="1.5" marker-end="url(#m-k)"/><line x1="207" y1="291" x2="257" y2="291" stroke="#333" stroke-width="1.5" marker-end="url(#m-k)"/><line x1="442" y1="291" x2="492" y2="291" stroke="#333" stroke-width="1.5" marker-end="url(#m-k)"/></svg><figcaption>Figure 2. Components present in each phase and at inference.</figcaption></figure>
+<table>
+<tr><th></th><th>Phase 1</th><th>Phase 2</th></tr>
+<tr><td>Data</td><td>WavCaps, Auto-ACD, AudioCaps, Clotho, MACS (275,965 samples) and 50,000 text-only instructions</td><td>AudioCaps or Clotho</td></tr>
+<tr><td>Trained</td><td>projector, LoRA, distillation heads</td><td>projector, new LoRA</td></tr>
+<tr><td>Learning rate</td><td>2e-4, constant after 200 warmup steps</td><td>2e-5, cosine, 50 warmup steps</td></tr>
+<tr><td>Epochs</td><td>1</td><td>1</td></tr>
+</table>
+<p>Both phases use AdamW with &beta; = (0.9, 0.95), an effective batch size of 64 and gradient clipping at 1.0, on two RTX A6000 GPUs.
+The text-only instruction samples in Phase 1 are there to preserve the LLM's behaviour on ordinary text.</p>
+<p>Between the phases the Phase 1 LoRA is merged into the LLM weights (W &larr; W + BA) and the merged weights are frozen. Phase 2 trains
+a new LoRA of the same size on top, together with the projector. The new adapter is initialized to zero, so Phase 2 starts exactly from
+the Phase 1 model. For release, the Phase 2 adapter is merged as well. The order matters: the Phase 2 adapter was trained on the merged
+weights, so the Phase 1 adapter has to be merged first.</p>
+
+<h2 id="results">Results</h2>
+<p>CIDEr-D on the AudioCaps test split and the Clotho evaluation split:</p>
+<figure><img src="assets/cider_results.png" alt="CIDEr-D on AudioCaps and Clotho" style="width:78%">
+<figcaption>Figure 3. CIDEr-D of the two encoder-free baselines, CARD* and the encoder-based upper bound. The marked gains are over LLM Distill.</figcaption></figure>
+<p>Supervising the LLM alone gives almost nothing over no distillation (+0.3 and +0.2). With the same teacher and the same data,
+the CARD* routing gives +12.2 and +5.2. On AudioCaps this recovers about half of the gap to the encoder-based system; 11.0 points remain.
+The gains over No Distill, LLM Distill and mismatched projector supervision are statistically significant on both datasets.</p>
+<p>The SLAM-AAC baseline uses the same CLAP model as its encoder that CARD uses as teacher, so both systems rely on the same audio
+knowledge. We treat it as an upper bound, not as a system CARD outperforms.</p>
+
+<h2 id="ablation">Routing ablation</h2>
+<p>All variants use the same data, schedule and model. Only the assignment of teacher stages changes.</p>
+<table>
+<tr><th>Variant</th><th>Projector</th><th>LLM</th><th class="n">AudioCaps</th><th class="n">Clotho</th></tr>
+<tr><td>No Distill</td><td>none</td><td>none</td><td class="n">43.2</td><td class="n">22.3</td></tr>
+<tr><td>LLM Distill</td><td>none</td><td>supervised</td><td class="n">43.5</td><td class="n">22.5</td></tr>
+<tr><td>Proj_Full</td><td>all four stages</td><td>none</td><td class="n">40.7</td><td class="n">21.2</td></tr>
+<tr><td>Proj_Early</td><td>early stages</td><td>none</td><td class="n">52.5</td><td class="n">24.3</td></tr>
+<tr><td>Reversed Routing</td><td>later stages</td><td>early stages</td><td class="n">50.0</td><td class="n">22.8</td></tr>
+<tr><td>CARD&#9671;</td><td>all four stages</td><td>supervised</td><td class="n">49.9</td><td class="n">24.8</td></tr>
+<tr class="ours"><td><b>CARD*</b></td><td>early stages</td><td>later stages</td><td class="n"><b>55.4</b></td><td class="n"><b>27.5</b></td></tr>
+</table>
+<p>Three observations:</p>
+<ul>
+<li>Projector supervision is what matters first. Proj_Early alone reaches 52.5, while LLM Distill stays at 43.5. Once the projector is
+supervised, adding the later stages on the LLM gives a further 2.9 points (52.5 to 55.4).</li>
+<li>More supervision is not better. Giving the projector all four stages (Proj_Full) falls below no distillation, 40.7 against 43.2.</li>
+<li>The assignment itself matters. In Reversed Routing each component still receives two stages, but swapped, and the score drops
+from 55.4 to 50.0 on AudioCaps and from 27.5 to 22.8 on Clotho.</li>
+</ul>
+
+<h2 id="analysis">Analysis</h2>
+<p>Two measurements explain the routing.</p>
+<figure><img src="assets/teacher_stages.png" alt="Linear probes of the teacher stages and projector CKA">
+<figcaption>Figure 4. (a) Linear probes on the four teacher stages. (b) Linear CKA between the projector output and each teacher stage, for the trained CARD* projector and for a randomly initialized one.</figcaption></figure>
+<p><b>What the teacher stages contain.</b> We train linear probes on the features of each stage. A probe for sound events improves with
+depth, from mAP 0.243 at t<sub>0</sub> to 0.422 at t<sub>3</sub> (chance is 0.125). A probe for low-level acoustic descriptors gives a
+similar R&sup2; at all stages. The stages also differ from each other: linear CKA is 0.80 between t<sub>0</sub> and t<sub>1</sub> and 0.22
+between t<sub>0</sub> and t<sub>3</sub>. The later stages are the semantic ones.</p>
+<p><b>What the projector can represent.</b> Figure 5 gives the linear CKA between the projector output and each teacher stage. For the CARD* projector it is 0.68, 0.74, 0.55 and 0.28 from t<sub>0</sub> to t<sub>3</sub>.</p>
+<figure><img src="assets/cka_projector.png" alt="Projector to CLAP CKA for three projectors" style="width:80%">
+<figcaption>Figure 5. Linear CKA with each teacher stage for three projectors: trained with CARD* ("distilled"), trained without a teacher, and randomly initialized (mean of three seeds). 1,000 clips.</figcaption></figure>
+<p>The same ordering is already present for a randomly initialized projector and for a projector trained without any teacher (Figure 5), so it comes from the architecture and not from the distillation.
+Two convolutions and a linear layer are close to the early stages of the teacher and far from the last one. Asking the projector to match
+all four stages (Proj_Full) pulls it towards targets it cannot represent, which is consistent with the drop in the ablation.
+The semantic stages are better matched by the LLM, which has the depth for them.</p>
+
+<h2 id="phases">Training phases and Clotho-AQA</h2>
+<figure><img src="assets/phase_ablation.png" alt="Phase ablation" style="width:85%">
+<figcaption>Figure 6. CIDEr-D with Phase 1 only, Phase 2 only and both phases.</figcaption></figure>
+<p>Phase 1 adds 18.2 and 11.0 CIDEr-D over fine-tuning alone. The Phase 1 model by itself scores low because it is not adapted to the
+caption style of the benchmark, which CIDEr-D is sensitive to.</p>
+<p>To check that Phase 1 learns more than captioning, we evaluate on the 1,442 yes/no questions of the Clotho-AQA test set (accuracy, %).
+Zero-shot models have not seen any question-answering data.</p>
+<table>
+<tr><th>Training</th><th class="n">No Distill</th><th class="n">CARD*</th><th class="n">SLAM-AAC</th></tr>
+<tr><td>Phase 1, zero-shot</td><td class="n">60.47</td><td class="n">76.98</td><td class="n">80.58</td></tr>
+<tr><td>Phase 1 + 2 (AudioCaps), zero-shot</td><td class="n">62.90</td><td class="n">75.10</td><td class="n">76.63</td></tr>
+<tr><td>Phase 1 + 2 (Clotho), zero-shot</td><td class="n">66.71</td><td class="n">78.64</td><td class="n">77.41</td></tr>
+<tr><td>Fine-tuned on Clotho-AQA</td><td class="n">73.51</td><td class="n">80.72</td><td class="n">83.70</td></tr>
+</table>
+<p>The Phase 1 CARD* model answers 76.98% of the questions correctly without any question-answering training, 16.5 points above the model
+trained without distillation and 95% of what it reaches after fine-tuning on Clotho-AQA (80.72). Phase 2 on a captioning benchmark changes
+this only slightly.</p>
+
+<h2 id="more">More tables</h2>
+<h3>All metrics</h3>
+<div class="scroll"><table>
+<tr><th></th><th class="n" colspan="4">AudioCaps</th><th class="n" colspan="4">Clotho</th></tr>
+<tr><th>Variant</th><th class="n">CIDEr-D</th><th class="n">SPIDEr</th><th class="n">SPICE</th><th class="n">METEOR</th><th class="n">CIDEr-D</th><th class="n">SPIDEr</th><th class="n">SPICE</th><th class="n">METEOR</th></tr>
+<tr><td>SLAM-AAC (no LoRA)</td><td class="n">59.8</td><td class="n">38.7</td><td class="n">17.5</td><td class="n">23.7</td><td class="n">32.0</td><td class="n">22.3</td><td class="n">12.2</td><td class="n">16.4</td></tr>
+<tr><td>SLAM-AAC (LoRA)</td><td class="n">66.4</td><td class="n">41.9</td><td class="n">17.3</td><td class="n">23.3</td><td class="n">39.0</td><td class="n">25.8</td><td class="n">12.7</td><td class="n">16.2</td></tr>
+<tr><td>No Distill</td><td class="n">43.2</td><td class="n">27.9</td><td class="n">12.6</td><td class="n">18.4</td><td class="n">22.3</td><td class="n">15.5</td><td class="n">8.6</td><td class="n">13.0</td></tr>
+<tr><td>LLM Distill</td><td class="n">43.5</td><td class="n">27.8</td><td class="n">12.2</td><td class="n">18.4</td><td class="n">22.5</td><td class="n">15.1</td><td class="n">8.4</td><td class="n">13.0</td></tr>
+<tr><td>Proj_Full</td><td class="n">40.7</td><td class="n">26.4</td><td class="n">12.1</td><td class="n">17.8</td><td class="n">21.2</td><td class="n">14.6</td><td class="n">8.1</td><td class="n">12.7</td></tr>
+<tr><td>Proj_Early</td><td class="n">52.5</td><td class="n">33.3</td><td class="n">14.1</td><td class="n">20.1</td><td class="n">24.3</td><td class="n">16.6</td><td class="n">8.9</td><td class="n">13.1</td></tr>
+<tr><td>Reversed Routing</td><td class="n">50.0</td><td class="n">31.8</td><td class="n">13.5</td><td class="n">19.3</td><td class="n">22.8</td><td class="n">15.9</td><td class="n">9.0</td><td class="n">13.2</td></tr>
+<tr><td>CARD&#9671;</td><td class="n">49.9</td><td class="n">32.0</td><td class="n">14.1</td><td class="n">20.3</td><td class="n">24.8</td><td class="n">17.1</td><td class="n">9.4</td><td class="n">13.1</td></tr>
+<tr class="ours"><td><b>CARD*</b></td><td class="n"><b>55.4</b></td><td class="n"><b>35.2</b></td><td class="n"><b>15.1</b></td><td class="n"><b>21.2</b></td><td class="n"><b>27.5</b></td><td class="n"><b>18.8</b></td><td class="n"><b>10.1</b></td><td class="n"><b>14.2</b></td></tr>
+</table></div>
+
+<h3>Data</h3>
+<table class="narrow">
+<tr><th>Use</th><th>Dataset</th><th class="n">Samples</th></tr>
+<tr><td>Phase 1</td><td>WavCaps</td><td class="n">140,750</td></tr>
+<tr><td></td><td>Auto-ACD</td><td class="n">82,268</td></tr>
+<tr><td></td><td>AudioCaps</td><td class="n">45,178</td></tr>
+<tr><td></td><td>Clotho</td><td class="n">3,839</td></tr>
+<tr><td></td><td>MACS</td><td class="n">3,930</td></tr>
+<tr><td></td><td>Infinity-Instruct (text only)</td><td class="n">50,000</td></tr>
+<tr><td>Phase 2</td><td>AudioCaps</td><td class="n">225,890</td></tr>
+<tr><td></td><td>Clotho</td><td class="n">95,975</td></tr>
+<tr><td></td><td>Clotho-AQA</td><td class="n">21,114</td></tr>
+<tr><td>Test</td><td>AudioCaps</td><td class="n">975</td></tr>
+<tr><td></td><td>Clotho</td><td class="n">1,045</td></tr>
+<tr><td></td><td>Clotho-AQA (yes/no)</td><td class="n">1,442</td></tr>
+</table>
+<p>The Phase 2 counts are larger than the number of clips because each caption is paired with more than one prompt.</p>
+
+<h3>LoRA rank</h3>
+<table class="narrow">
+<tr><th>Variant</th><th class="n">r</th><th class="n">&alpha;</th><th class="n">AudioCaps</th><th class="n">Clotho</th></tr>
+<tr><td>No Distill</td><td class="n">16</td><td class="n">16</td><td class="n">43.2</td><td class="n">22.3</td></tr>
+<tr><td></td><td class="n">32</td><td class="n">32</td><td class="n">43.9</td><td class="n">22.6</td></tr>
+<tr><td>LLM Distill</td><td class="n">16</td><td class="n">16</td><td class="n">43.5</td><td class="n">22.5</td></tr>
+<tr><td></td><td class="n">16</td><td class="n">32</td><td class="n">41.4</td><td class="n">20.8</td></tr>
+<tr><td>CARD*</td><td class="n">8</td><td class="n">8</td><td class="n">33.3</td><td class="n">17.8</td></tr>
+<tr><td></td><td class="n">16</td><td class="n">16</td><td class="n">55.4</td><td class="n">27.5</td></tr>
+<tr><td></td><td class="n">32</td><td class="n">32</td><td class="n">50.0</td><td class="n">24.9</td></tr>
+</table>
+<p>Without distillation the rank has little effect. CARD* is more sensitive: rank 8 is clearly too small, and rank 32 is below rank 16.</p>
+
+<h3>Cost</h3>
+<table class="narrow">
+<tr><th></th><th class="n">Encoder-based</th><th class="n">CARD</th></tr>
+<tr><td>Learned audio interface (parameters)</td><td class="n">34.4M</td><td class="n">13.2M</td></tr>
+<tr><td>Audio interface latency</td><td class="n">11.1 ms</td><td class="n">0.4 ms</td></tr>
+<tr><td>Audio interface GFLOPs</td><td class="n">12.8</td><td class="n">5.4</td></tr>
+<tr><td>LLM prefill GFLOPs</td><td class="n">550</td><td class="n">2090</td></tr>
+</table>
+<p>The audio interface is smaller and faster, but CARD feeds 251 audio tokens to the LLM, which makes the prefill more expensive.
+Generation dominates the total time, so end-to-end latency is about the same for both systems (around 0.6 s for a 10 s clip).
+We do not claim a speed-up.</p>
+
+<h2 id="notes">Notes</h2>
+<p><b>Why CLAP?</b> It is trained on audio-text pairs, its HTSAT backbone has a clear stage hierarchy, and it is the encoder of our
+SLAM-AAC baseline, which keeps the comparison direct.</p>
+<p><b>Why a cosine loss?</b> It constrains the direction of the features and leaves their scale free. We did not compare it with other
+losses.</p>
+<p><b>Why no distillation in Phase 2?</b> Phase 2 is meant to adapt the model to the captions of one benchmark. We did not evaluate
+Phase 2 with the distillation losses.</p>
+<p><b>Why a new LoRA in Phase 2?</b> We follow VoRA: merging keeps what Phase 1 learned inside the weights, and the new adapter is free
+to specialize. We did not compare with continuing the Phase 1 adapter.</p>
+<p><b>Significance.</b> Paired bootstrap over per-clip CIDEr-D; the script is
+<a href="https://github.com/KarthikKolluriKB/CARD/blob/main/scripts/eval/bootstrap_significance.py">scripts/eval/bootstrap_significance.py</a>.</p>
+
+<h2 id="limits">Limitations</h2>
+<ul>
+<li>The encoder-based system is still 11.0 (AudioCaps) and 11.5 (Clotho) CIDEr-D ahead.</li>
+<li>We study one teacher and one LLM. The routing assumes a teacher whose stages differ in what they encode.</li>
+<li>Inputs are 10 s long. We evaluate captioning and yes/no question answering, not speech or music tasks.</li>
+<li>Other stage splits, other numbers of supervised LLM blocks and other loss weights were not explored.</li>
+<li>We do not have an explanation for the drop at LoRA rank 32.</li>
+</ul>
+
+<h2 id="models">Models</h2>
+<ul>
+<li><a href="https://huggingface.co/KarthikKB1998/CARD-Qwen3-4B-AudioCaps">CARD-Qwen3-4B-AudioCaps</a>: CARD* after Phase 2 on AudioCaps</li>
+<li><a href="https://huggingface.co/KarthikKB1998/CARD-Qwen3-4B-Clotho">CARD-Qwen3-4B-Clotho</a>: CARD* after Phase 2 on Clotho</li>
+<li><a href="https://huggingface.co/KarthikKB1998/CARD-Qwen3-4B-Phase1">CARD-Qwen3-4B-Phase1</a>: the shared Phase 1 checkpoint (LoRA adapter, projector, distillation heads)</li>
+</ul>
+<p>Training and evaluation code is in the <a href="https://github.com/KarthikKolluriKB/CARD">GitHub repository</a>.</p>
+
+<h2 id="cite">BibTeX</h2>
+<pre>@inproceedings{kolluri2026card,
+  title     = {{CARD}: Cross-component Audio Representation Distillation for Encoder-Free Audio Captioning},
+  author    = {Kolluri, Ganesh Pavan Kartikeya Bharadwaj and Zhang, Yuchen and Kampouridis, Michael and Shekhar, Ravi},
+  booktitle = {Proceedings of the IEEE Spoken Language Technology Workshop (SLT)},
+  year      = {2026}
+}</pre>
+
+</body>
+</html>
