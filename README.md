@@ -14,6 +14,8 @@ by Ganesh Pavan Kartikeya Bharadwaj Kolluri, Yuchen Zhang, Michael Kampouridis a
 
 Project page: [method details, full tables and analysis](https://karthikbharadhwajkb.github.io/CARD/)
 
+Poster: [IEEE SLT 2026 poster (PDF)](https://github.com/karthikbharadhwajKB/CARD-SLT2026-poster/blob/main/poster.pdf)
+
 Demo: [listen and compare captions](https://huggingface.co/spaces/KarthikKB1998/CARD-Audio-Captioning) | Run live: [Colab notebook](https://colab.research.google.com/github/KarthikKolluriKB/CARD/blob/main/notebooks/CARD_demo.ipynb)
 
 Models: [Hugging Face collection](https://huggingface.co/collections/KarthikKB1998/card-encoder-free-audio-captioning-ieee-slt-2026-6aab0d5d46f574fd376ff1d7)
